@@ -36,7 +36,7 @@ function roleOK(u){
 }
 function wipe(){S=seed();save();me=null}
 
-const render0=render;render=function(){if(V.view==='loading'){document.getElementById('app').innerHTML='<div class="welcome"><div class="logo"><img src="img/logo2-'+MODE+'.webp" alt="" width="110" height="110"></div><div class="lz"><div class="lzspin"></div><p>Opening your account…</p><p class="small"><a href="#" onclick="logout();return false">Log out</a></p></div></div>';return}render0()};
+const render0=render;render=function(){if(V.view==='loading'){document.getElementById('app').innerHTML='<div class="welcome"><div class="logo"><img src="img/logo3-'+MODE+'.webp" alt="" width="110" height="110"></div><div class="lz"><div class="lzspin"></div><p>Opening your account…</p><p class="small"><a href="#" onclick="logout();return false">Log out</a></p></div></div>';return}render0()};
 /* ---- log in / register / admin setup ---- */
 login=async function(p,w){
   if(busy)return; p=(p||'').trim(); if(!p||!w){toast('Type your phone number and password');return}
@@ -72,10 +72,10 @@ window.setupAdmin=async function(){
 if(MODE==='admin'){
   const w0=vWelcome;
   vWelcome=function(){
-    if(V.setup)return `<div class="welcome"><div class="logo"><img src="img/logo2-admin.webp" alt="" width="110" height="110"></div><h1>Guuleyso Admin</h1><p>Set up your administrator account.</p>
+    if(V.setup)return `<div class="welcome"><div class="logo"><img src="img/logo3-admin.webp" alt="" width="110" height="110"></div><h1>Guuleyso Admin</h1><p>Set up your administrator account.</p>
     <div class="pad" style="text-align:left"><label>Owner key<input id="ok" autocomplete="off" placeholder="GUUL-...."></label><label>Your name<input id="an"></label><label>Phone number<input id="ap" inputmode="tel" placeholder="063..."></label><label>Choose a password<input id="aw" type="password"></label>
     <button class="btn big" onclick="setupAdmin()">Set up admin</button><p class="small"><a href="#" onclick="go('welcome');return false">Back</a></p></div></div>`;
-    return `<div class="welcome"><div class="logo"><img src="img/logo2-admin.webp" alt="" width="110" height="110"></div><h1>Guuleyso Admin</h1><p>Manage students, Zaad payments, premium topics and settings.</p>
+    return `<div class="welcome"><div class="logo"><img src="img/logo3-admin.webp" alt="" width="110" height="110"></div><h1>Guuleyso Admin</h1><p>Manage students, Zaad payments, premium topics and settings.</p>
     <button class="btn big" onclick="go('login')">Log in</button><p class="small">First time? <a href="#" onclick="go('welcome',{setup:1});return false">Set up with your owner key</a></p></div>`};
   vRegister=vWelcome;
 }
@@ -149,7 +149,7 @@ function showBar(){
   if(Date.now()<snooze){hideBar();return}
   if(document.getElementById('ib'))return;
   const b=document.createElement('div');b.id='ib';
-  b.innerHTML=`<img src="img/icon2-${MODE}-192.png" alt=""><div class="t"><b>Get the ${APPNAME} app</b><span>Opens from your home screen, like any app</span></div><button class="go" onclick="installApp()">Install</button><button class="x" aria-label="Not now" onclick="snoozeBar()">×</button>`;
+  b.innerHTML=`<img src="img/icon3-${MODE}-192.png" alt=""><div class="t"><b>Get the ${APPNAME} app</b><span>Opens from your home screen, like any app</span></div><button class="go" onclick="installApp()">Install</button><button class="x" aria-label="Not now" onclick="snoozeBar()">×</button>`;
   document.body.appendChild(b);document.body.classList.add('hasib');
 }
 window.snoozeBar=function(){try{localStorage.setItem('guuleyso_ib_'+MODE,Date.now()+24*3600e3)}catch(e){}hideBar()};

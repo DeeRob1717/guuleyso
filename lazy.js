@@ -21,7 +21,7 @@ function loadAll(){
 if('requestIdleCallback' in window)requestIdleCallback(loadAll,{timeout:600});else setTimeout(loadAll,50);
 
 /* ---- separate apps: student (/), parents (/parent), admin (/admin) ---- */
-const LOGO='<img src="img/logo2-'+MODE+'.webp" alt="" width="110" height="110">';
+const LOGO='<img src="img/logo3-'+MODE+'.webp" alt="" width="110" height="110">';
 if(MODE==='student'){
   vWelcome=function(){return `<div class="welcome"><div class="logo">${LOGO}</div><h1>Guuleyso</h1><p><b>Pass your national exam!</b> Easy notes, real past-paper questions and prediction exams for Somaliland secondary students.</p>
   <button class="btn big" onclick="go('login')">Log in</button><button class="btn big light" onclick="go('register')">Create an account</button>
