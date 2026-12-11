@@ -119,6 +119,24 @@ vAdmin=function(){let h=vAdmin0();
   if((V.tab||'overview')==='users')h=h.replace(/<button class="sm" onclick="grant\('([^']+)',30\)">/g,(m,p)=>`<button class="sm" onclick="resetPass('${p}')">New password</button><button class="sm red" onclick="delUser('${p}')">Delete</button>`+m);
   return h};
 
+
+/* ---- "Install app" button ---- */
+let dp=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(V.view==='welcome'||V.view==='home'||V.view==='parent')render()});
+addEventListener('appinstalled',()=>{dp=null;toast('Installed! Open Guuleyso from your home screen.');render()});
+window.installApp=async function(){
+  if(dp){dp.prompt();const r=await dp.userChoice;dp=null;render();return}
+  toast(ios?'Tap Share, then “Add to Home Screen”':'Tap ⋮ (top right), then “Install app” or “Add to Home screen”');
+};
+function installBox(){
+  if(standalone())return '';
+  const how=ios?'In Safari tap <b>Share</b> → <b>Add to Home Screen</b>.':'Or tap <b>⋮</b> (top right) → <b>Install app</b> / <b>Add to Home screen</b>.';
+  return `<div class="instbox"><button class="btn big" onclick="installApp()">📲 Install the app on this phone</button><p class="small">${dp?'It will appear on your home screen like any other app.':how}</p></div>`;
+}
+const vw=vWelcome;vWelcome=function(){return vw().replace(/<\/div>\s*$/,installBox()+'</div>')};
+
 /* ---- keep data fresh ---- */
 async function refresh(){
   if(!token)return; let st; try{st=await rpc('app_state',{tok:token})}catch(e){return}
