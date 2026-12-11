@@ -1,5 +1,5 @@
 /* Guuleyso – offline cache. Images: cache first. Code: fresh copy when online, cache when offline. */
-const V='guuleyso-v4';
+const V='guuleyso-v5';
 const CORE=['/','/parent','/admin','/content.js','/content2.js','/app.js','/app2.js','/app3.js','/maths_f1.js','/maths_f2.js','/maths_f3.js','/maths_f4.js','/maths_boards.js','/maths_q.js','/kwc.js','/maths_papers.js','/imgcred.js','/subj.js','/lazy.js','/cloud.js','/eng.js','/phy.js','/bio.js','/che.js','/his.js','/geo.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).catch(()=>{})))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

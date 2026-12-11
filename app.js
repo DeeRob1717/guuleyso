@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 const dayAdd=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
-const KEY='guuleyso_data_v1';
+const KEY='guuleyso_data_'+(window.APP_MODE||'student');
 
 /* ---------- Store (saved in this browser; a real server replaces this later) ---------- */
 function seed(){
