@@ -12,7 +12,6 @@ function seed(){
 }
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S||!S.users)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-S.visits[today()]=(S.visits[today()]||0)+1; save();
 
 /* ---------- State ---------- */
 let me=null, V={view:'welcome'}, test=null, timerH=null;
@@ -213,8 +212,8 @@ function vAdmin(){const tab=V.tab||'overview';
  let body='';
  if(tab==='overview'){const t=today();const wk=S.users.filter(u=>u.joined>=dayAdd(t,-7));const pend=S.payments.filter(p=>p.status==='pending').length;const prem=S.users.filter(u=>u.role==='student'&&hasPremium(u)).length;
   const vis=Object.entries(S.visits).sort().slice(-14);const mx=Math.max(1,...vis.map(v=>v[1]));
-  body=`<div class="kpis"><div class="kpi"><b>${S.visits[t]||0}</b><span>visits today</span></div><div class="kpi"><b>${wk.length}</b><span>new users this week</span></div><div class="kpi"><b>${prem}</b><span>premium students</span></div><div class="kpi ${pend?'hot':''}"><b>${pend}</b><span>payments to check</span></div></div>
-  <h3>Visits, last 14 days</h3><div class="bars">${vis.map(([d,n])=>`<div class="bc"><i style="height:${Math.round(n/mx*100)}%"></i><span>${+d.slice(8)}</span></div>`).join('')}</div>
+  body=`<div class="kpis"><div class="kpi"><b>${S.visits[t]||0}</b><span>students &amp; parents active today</span></div><div class="kpi"><b>${wk.length}</b><span>new users this week</span></div><div class="kpi"><b>${prem}</b><span>premium students</span></div><div class="kpi ${pend?'hot':''}"><b>${pend}</b><span>payments to check</span></div></div>
+  <h3>Active students &amp; parents per day (last 14 days)</h3><div class="bars">${vis.map(([d,n])=>`<div class="bc"><i style="height:${Math.round(n/mx*100)}%"></i><span>${+d.slice(8)}</span></div>`).join('')}</div>
   <h3>New users</h3><table class="tbl"><tr><th>Name</th><th>Phone</th><th>Role</th><th>Class</th><th>Joined</th></tr>${S.users.filter(u=>u.role!=='admin').slice().reverse().slice(0,8).map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.phone)}</td><td>${u.role}</td><td>${u.form?'Form '+u.form:'—'}</td><td>${u.joined}</td></tr>`).join('')}</table>`}
  if(tab==='users'){body=`<table class="tbl"><tr><th>Name</th><th>Phone</th><th>Role</th><th>Class</th><th>Access</th><th>Actions</th></tr>${S.users.filter(u=>u.role!=='admin').map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.phone)}</td><td>${u.role}${u.child?'<br><small>child: '+esc(u.child)+'</small>':''}</td><td>${u.form?'Form '+u.form:'—'}</td>
   <td>${u.role!=='student'?'—':u.fullFree?'<span class="tag free">Full free access</span>':hasPremium(u)?`<span class="tag">Premium until ${u.premiumUntil}</span>`:'<span class="tag lock">Free only</span>'}</td>

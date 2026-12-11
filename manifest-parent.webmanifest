@@ -2,7 +2,7 @@
  "name": "Guuleyso Waalid",
  "short_name": "Guuleyso Waalid",
  "start_url": "/parent",
- "scope": "/",
+ "scope": "/parent",
  "display": "standalone",
  "background_color": "#ffffff",
  "theme_color": "#FF7A45",
@@ -23,5 +23,6 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "id": "/parent"
 }

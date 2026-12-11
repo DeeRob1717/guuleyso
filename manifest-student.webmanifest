@@ -1,8 +1,8 @@
 {
  "name": "Guuleyso",
  "short_name": "Guuleyso",
- "start_url": "/",
- "scope": "/",
+ "start_url": "/student",
+ "scope": "/student",
  "display": "standalone",
  "background_color": "#ffffff",
  "theme_color": "#22B573",
@@ -23,5 +23,6 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "id": "/student"
 }

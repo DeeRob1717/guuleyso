@@ -187,7 +187,6 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==='visible'&&me&&me.role!=='student')refresh()},45000);
 
 /* ---- start ---- */
-try{if(localStorage.getItem('guuleyso_visit')!==today()){localStorage.setItem('guuleyso_visit',today());rpc('app_visit').catch(()=>{})}}catch(e){}
 if(token){
   let u=S.users.find(x=>x.phone===S._me);
   if(!u){try{u=JSON.parse(localStorage.getItem(MK))}catch(e){} if(u&&u.phone){S.users.push(u);S._me=u.phone}else u=null}

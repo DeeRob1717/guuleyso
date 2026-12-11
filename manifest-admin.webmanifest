@@ -2,7 +2,7 @@
  "name": "Guuleyso Admin",
  "short_name": "Guuleyso Admin",
  "start_url": "/admin",
- "scope": "/",
+ "scope": "/admin",
  "display": "standalone",
  "background_color": "#ffffff",
  "theme_color": "#6C4CE0",
@@ -23,5 +23,6 @@
    "type": "image/png",
    "purpose": "maskable"
   }
- ]
+ ],
+ "id": "/admin"
 }
