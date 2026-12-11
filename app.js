@@ -3,26 +3,12 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 const dayAdd=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
-const KEY='slx_app_v1';
+const KEY='guuleyso_data_v1';
 
 /* ---------- Store (saved in this browser; a real server replaces this later) ---------- */
 function seed(){
- const t=today(), act=[], att=[];
- [1,2,3,5,6,8,9,10,12].forEach(k=>{act.push({u:'0634000001',d:dayAdd(t,-k),what:'Studied Maths · Indices, standard form and logarithms',n:3+(k%4)})});
- att.push({u:'0634000001',d:dayAdd(t,-3),test:'Prediction test: Indices (A)',score:7,total:10});
- att.push({u:'0634000001',d:dayAdd(t,-9),test:'Maths 2016 · Paper 1 · Part One',score:17,total:28});
- return {
-  users:[
-   {name:'Hodan Ali',phone:'0634000001',pass:'1234',role:'student',form:1,joined:dayAdd(t,-20),premiumUntil:null,fullFree:false},
-   {name:'Ayaan Yusuf',phone:'0634000002',pass:'1234',role:'student',form:4,joined:dayAdd(t,-6),premiumUntil:dayAdd(t,18),fullFree:false},
-   {name:'Abdi Warsame',phone:'0634000003',pass:'1234',role:'student',form:2,joined:dayAdd(t,-2),premiumUntil:null,fullFree:true},
-   {name:'Hodan’s parent',phone:'0634000009',pass:'1234',role:'parent',child:'0634000001',joined:dayAdd(t,-19)},
-   {name:'Teacher (admin)',phone:'0000',pass:'admin',role:'admin',joined:dayAdd(t,-30)}],
-  payments:[{phone:'0634000001',name:'Hodan Ali',txn:'ZD8812345',sender:'0634000001',date:dayAdd(t,0),status:'pending'}],
-  premium:{}, edits:{}, activity:act, attempts:att,
-  settings:{chances:3,examDate:'2027-06-01',zaad:'[your Zaad number]',price:30},
-  visits:Object.fromEntries(Array.from({length:14},(_,i)=>[dayAdd(t,-i),[34,41,29,52,47,38,61,44,36,50,58,40,33,45][i]])),
- };
+ return {users:[], payments:[], premium:{}, edits:{}, activity:[], attempts:[],
+  settings:{chances:3,examDate:'2027-06-01',zaad:'',price:30}, visits:{}};
 }
 let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){} if(!S||!S.users)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -70,8 +56,7 @@ function checkQ(id){const st=QS[id];if(!st||st.pick==null){toast('Choose an answ
 
 /* ---------- Auth ---------- */
 function vWelcome(){return `<div class="welcome"><div class="logo">${icon('img/trophy.webp',84)}</div><h1>Guuleyso</h1><p>Easy notes, real past-paper questions and prediction exams for Somaliland secondary students.</p>
- <button class="btn big" onclick="go('login')">Log in</button><button class="btn big light" onclick="go('register')">Create an account</button>
- <div class="demo"><div class="dl">Try the demo accounts:</div><button onclick="demo('0634000001','1234')">Student (Form 1)</button><button onclick="demo('0634000009','1234')">Parent</button><button onclick="demo('0000','admin')">Admin (you)</button></div></div>`}
+ <button class="btn big" onclick="go('login')">Log in</button><button class="btn big light" onclick="go('register')">Create an account</button></div>`}
 function vLogin(){return `${topBar('Log in','Welcome back','welcome')}<div class="pad"><label>Phone number<input id="ph" inputmode="tel" placeholder="063..."></label><label>Password<input id="pw" type="password"></label><button class="btn big" onclick="login($('#ph').value,$('#pw').value)">Log in</button><p class="small">No account? <a href="#" onclick="go('register');return false">Create one</a></p></div>`}
 function vRegister(){return `${topBar('Create an account','Free to join','welcome')}<div class="pad">
  <label>I am a<select id="rr" onchange="$('#fc').style.display=this.value==='student'?'block':'none';$('#cc').style.display=this.value==='parent'?'block':'none'"><option value="student">Student</option><option value="parent">Parent</option></select></label>
@@ -79,11 +64,10 @@ function vRegister(){return `${topBar('Create an account','Free to join','welcom
  <label id="fc">My class<select id="rf"><option value="1">Form 1</option><option value="2">Form 2</option><option value="3">Form 3</option><option value="4">Form 4</option></select></label>
  <label id="cc" style="display:none">My child's phone number<input id="rc" inputmode="tel"></label>
  <button class="btn big" onclick="register()">Create my account</button></div>`}
-function demo(p,w){login(p,w)}
 function login(p,w){const u=user((p||'').trim());if(!u||u.pass!==w){toast('Wrong phone number or password');return}me=u;go(u.role==='admin'?'admin':u.role==='parent'?'parent':'home',{tab:'overview'})}
 function logout(){me=null;stopTest();go('welcome')}
 function register(){const r=$('#rr').value,n=$('#rn').value.trim(),p=$('#rp').value.trim(),w=$('#rw').value;
- if(!n||!p||!w){toast('Please fill in every box');return} if(user(p)){toast('This phone number already has an account');return}
+ if(r!=='student'&&r!=='parent')return; if(!n||!p||!w){toast('Please fill in every box');return} if(user(p)){toast('This phone number already has an account');return}
  const u={name:n,phone:p,pass:w,role:r,joined:today()}; if(r==='student'){u.form=+$('#rf').value;u.premiumUntil=null;u.fullFree=false}else{u.child=$('#rc').value.trim()}
  S.users.push(u);save();me=u;toast('Account created');go(r==='parent'?'parent':'home')}
 
@@ -204,7 +188,7 @@ function vProgress(){const at=S.attempts.filter(a=>a.u===me.phone).slice().rever
 function vPremium(){const pend=S.payments.find(p=>p.phone===me.phone&&p.status==='pending');
  return `${topBar('Get Premium','Unlock every topic')}<div class="pad"><div class="card prem">${icon('img/crown.webp',70)}<div><b>$${S.settings.price} for 1 month</b><div>All premium topics, prediction exams and past papers.</div></div></div>
  ${pend?`<div class="alert">Your payment (${esc(pend.txn)}) is waiting for the teacher to check it. You will get access as soon as it is approved.</div>`:`
- <ol class="steps"><li>Send <b>$${S.settings.price}</b> by Zaad to <b>${esc(S.settings.zaad)}</b>.</li><li>You will get an SMS with a transaction number.</li><li>Type it below and press Send.</li></ol>
+ ${S.settings.zaad?'':'<p class="small"><b>Zaad payments open soon.</b> Please check again in a few days.</p>'}<ol class="steps"${S.settings.zaad?'':' style="display:none"'}><li>Send <b>$${S.settings.price}</b> by Zaad to <b>${esc(S.settings.zaad)}</b>.</li><li>You will get an SMS with a transaction number.</li><li>Type it below and press Send.</li></ol>
  <label>Zaad transaction number<input id="tx"></label><label>Phone number you paid from<input id="sp" inputmode="tel" value="${esc(me.phone)}"></label>
  <button class="btn big" onclick="payReq()">Send for checking</button>`}</div>${navbar()}`}
 function payReq(){const tx=$('#tx').value.trim();if(!tx){toast('Type the transaction number');return}S.payments.push({phone:me.phone,name:me.name,txn:tx,sender:$('#sp').value.trim(),date:today(),status:'pending'});save();toast('Sent! The teacher will check it soon.');render()}
@@ -228,7 +212,7 @@ function vAdmin(){const tab=V.tab||'overview';
  const tabs=[['overview','Overview'],['users','Users'],['payments','Payments'],['content','Content'],['settings','Settings']];
  let body='';
  if(tab==='overview'){const t=today();const wk=S.users.filter(u=>u.joined>=dayAdd(t,-7));const pend=S.payments.filter(p=>p.status==='pending').length;const prem=S.users.filter(u=>u.role==='student'&&hasPremium(u)).length;
-  const vis=Object.entries(S.visits).sort().slice(-14);const mx=Math.max(...vis.map(v=>v[1]));
+  const vis=Object.entries(S.visits).sort().slice(-14);const mx=Math.max(1,...vis.map(v=>v[1]));
   body=`<div class="kpis"><div class="kpi"><b>${S.visits[t]||0}</b><span>visits today</span></div><div class="kpi"><b>${wk.length}</b><span>new users this week</span></div><div class="kpi"><b>${prem}</b><span>premium students</span></div><div class="kpi ${pend?'hot':''}"><b>${pend}</b><span>payments to check</span></div></div>
   <h3>Visits, last 14 days</h3><div class="bars">${vis.map(([d,n])=>`<div class="bc"><i style="height:${Math.round(n/mx*100)}%"></i><span>${+d.slice(8)}</span></div>`).join('')}</div>
   <h3>New users</h3><table class="tbl"><tr><th>Name</th><th>Phone</th><th>Role</th><th>Class</th><th>Joined</th></tr>${S.users.filter(u=>u.role!=='admin').slice().reverse().slice(0,8).map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.phone)}</td><td>${u.role}</td><td>${u.form?'Form '+u.form:'—'}</td><td>${u.joined}</td></tr>`).join('')}</table>`}
@@ -244,8 +228,7 @@ function vAdmin(){const tab=V.tab||'overview';
    <button class="btn" onclick="saveSlide('${V.edit}',${i})">Save this slide</button> <button class="ghost" onclick="resetSlide('${V.edit}',${i})">Undo my changes</button>`}
   else body=`<div class="chips">${SUBJECTS.map(x=>`<button class="chip ${x.id===s.id?'on':''}" onclick="go('admin',{tab:'content',sid:'${x.id}'})">${x.name}</button>`).join('')}</div><p class="small">Tick a topic to make it Premium. Students with full free access can open everything.</p>
   ${[1,2,3,4].map(f=>`<h3>Form ${f}</h3><table class="tbl">${s.topics.filter(t=>t.form===f).map(t=>`<tr><td>${esc(t.title)}</td><td>${t.ready?'<span class="tag free">Ready</span>':'<span class="tag">Coming soon</span>'}</td><td><label class="sw"><input type="checkbox" ${isPrem(t)?'checked':''} onchange="setPrem('${t.id}',this.checked)"> Premium</label></td><td>${t.ready?`<button class="sm" onclick="go('admin',{tab:'content',sid:'${s.id}',edit:'${t.id}',si:0})">Edit slides</button>`:''}</td></tr>`).join('')}</table>`).join('')}`}
- if(tab==='settings'){body=`<label>Chances before the exam paper changes<input id="sc" type="number" min="1" max="10" value="${S.settings.chances}"></label><label>National exam date (for the countdown)<input id="sd" type="date" value="${S.settings.examDate}"></label><label>Your Zaad number<input id="sz" value="${esc(S.settings.zaad)}"></label><label>Premium price for 1 month ($)<input id="sp2" type="number" value="${S.settings.price}"></label><button class="btn" onclick="saveSettings()">Save settings</button>
-  <p class="small">Reset the demo data: <button class="sm red" onclick="if(Date.now()-(window._rs||0)<4000){S=seed();save();render();toast('Demo data reset')}else{window._rs=Date.now();toast('Tap Reset again to confirm')}">Reset</button></p>`}
+ if(tab==='settings'){body=`<label>Chances before the exam paper changes<input id="sc" type="number" min="1" max="10" value="${S.settings.chances}"></label><label>National exam date (for the countdown)<input id="sd" type="date" value="${S.settings.examDate}"></label><label>Your Zaad number<input id="sz" value="${esc(S.settings.zaad)}"></label><label>Premium price for 1 month ($)<input id="sp2" type="number" value="${S.settings.price}"></label><button class="btn" onclick="saveSettings()">Save settings</button>`}
  return `<div class="admin"><header class="ahead">${icon('img/crown.webp',36)}<div><b>Teacher control panel</b><span>Manage students, payments and content</span></div><button class="pill" onclick="logout()">Log out</button></header>
  <div class="atabs">${tabs.map(([k,l])=>`<button class="${k===tab?'on':''}" onclick="go('admin',{tab:'${k}'})">${l}${k==='payments'&&S.payments.some(p=>p.status==='pending')?' •':''}</button>`).join('')}</div><div class="abody">${body}</div></div>`}
 function grant(p,n){const u=user(p);const base=u.premiumUntil&&u.premiumUntil>=today()?u.premiumUntil:today();u.premiumUntil=dayAdd(base,n);save();toast('Premium given until '+u.premiumUntil);render()}
