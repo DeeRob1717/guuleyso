@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guuleyso IGCSE</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/igcse/manifest.webmanifest">
+<link rel="icon" href="/igcse/icon-192.png">
+<link rel="apple-touch-icon" href="/igcse/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16202a;--muted:#5d6b78;--line:#e6eaee;--bg:#ffffff;--soft:#f5f7f9;--acc:#0b6e69;--acc2:#e7f3f2;--warn:#fff7e6;--warnline:#f0c36d}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:17px;line-height:1.55;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:var(--acc)}
+.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top))}
+.back{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--soft)}
+.top h1{font-size:18px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 90px}
+.hello{padding:8px 0 18px}.hello h2{font-size:26px;line-height:1.2}.hello p{color:var(--muted);margin-top:6px}
+.subj{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:18px;border:1px solid var(--line);border-radius:18px;margin-bottom:12px;background:#fff}
+.subj .ic{width:48px;height:48px;border-radius:14px;background:var(--acc2);display:grid;place-items:center;font-size:24px;flex:none}
+.subj b{display:block;font-size:18px}.subj span{color:var(--muted);font-size:14px}
+.subj.off{opacity:.55}
+.sec{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 4px 10px}
+.topic{border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;background:#fff}
+.topic h3{font-size:17px;line-height:1.35}
+.topic .meta{color:var(--muted);font-size:14px;margin:4px 0 12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:14px;font-weight:600;font-size:16px}
+.btn.main{background:var(--acc);color:#fff}
+.btn.alt{background:var(--acc2);color:var(--acc)}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;background:#fff}
+.card h4{font-size:16px;margin-bottom:10px;color:var(--acc)}
+.card ul{padding-left:20px}.card li{margin:7px 0}
+.card.eq{background:var(--soft)}
+.card.eq li{font-variant-numeric:tabular-nums}
+.card.ms{background:var(--warn);border-color:var(--warnline)}
+.card.ms h4{color:#8a5a00}
+.model .q{font-weight:600;margin-bottom:8px}
+.model .a{background:var(--soft);border-radius:12px;padding:12px}
+.tabs{display:flex;gap:8px;background:var(--soft);padding:5px;border-radius:14px;margin-bottom:16px}
+.tabs button{flex:1;height:44px;border-radius:10px;font-weight:600;color:var(--muted)}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pq{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.pq .row1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.pq .row1 b{font-size:16px}.pq .mk{color:var(--muted);font-size:14px;white-space:nowrap}
+.pq .sub{color:var(--muted);font-size:14px;margin:2px 0 10px}
+.pq .two .btn{height:44px;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--muted);margin-left:6px}
+.filter{display:flex;align-items:center;gap:10px;margin:0 2px 14px;color:var(--muted);font-size:15px}
+.filter input{width:20px;height:20px;accent-color:var(--acc)}
+.prac .q{font-weight:500}
+.prac .mk{color:var(--muted);font-size:14px;margin-top:4px}
+.prac .ans{display:none;margin-top:12px;background:var(--warn);border:1px solid var(--warnline);border-radius:12px;padding:12px 14px}
+.prac.open .ans{display:block}
+.prac .ans li{margin:5px 0 5px 18px}
+.prac .show{margin-top:12px;height:44px;width:100%;border-radius:12px;background:var(--acc2);color:var(--acc);font-weight:600}
+.note{color:var(--muted);font-size:14px;margin:6px 2px 14px}
+.search{width:100%;height:50px;border:1px solid var(--line);border-radius:14px;padding:0 16px;font:inherit;margin-bottom:6px;background:var(--soft)}
+.empty{color:var(--muted);text-align:center;padding:30px}
+.install{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:736px;margin:0 auto;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;display:none;align-items:center;gap:12px;z-index:9}
+.install b{flex:1;font-weight:600;font-size:15px}
+.install button{background:#fff;color:var(--ink);height:40px;padding:0 16px;border-radius:10px;font-weight:700}
+.install .x{background:none;color:#fff;padding:0 6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="install" id="ib"><b>Install Guuleyso IGCSE on this phone</b><button id="ibgo">Install</button><button class="x" id="ibx">✕</button></div>
+<script src="/igcse/app.js?v=1"></script>
+</body>
+</html>
