@@ -1,0 +1,16 @@
+# Test run of the 100 parts on the free computer (no database changes).
+name: studio-selftest
+on: { workflow_dispatch: { inputs: { only: { default: '' } } } }
+permissions: { contents: write }
+env: { STUDIO_DRY: '1', STUDIO_WORK: /tmp/studio, PYTHONUNBUFFERED: '1', HF_HUB_DISABLE_PROGRESS_BARS: '1' }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/studio-env
+        with: { level: full }
+      - working-directory: studio
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
+        run: python -m guuleyso_studio selftest --only "${{ github.event.inputs.only }}" 2>&1 | grep -v "Warning\|warn(" | tail -150

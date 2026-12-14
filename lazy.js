@@ -1,7 +1,7 @@
 /* ===== Fast start: subject files load in the background, app modes, offline cache ===== */
 (function(){
 const MODE=window.APP_MODE||'student';
-const FILES=['eng','phy','bio','che','his','geo'];
+const FILES=['eng','phy','bio','che','his','geo','studio_data','studio_app'];
 const SUBJ_RX=/english|physics|biology|chemistry|history|geography/;
 let done=false, waiting=false;
 const baseRender=render;

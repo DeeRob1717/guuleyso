@@ -1,0 +1,10 @@
+[
+ {
+  "n": 3,
+  "name": "Scheduler",
+  "team": "Control centre",
+  "ok": true,
+  "proof": "jobs checked every 10 minutes; night jobs wait until the night hour; daily report at 20:00",
+  "sec": 0.0
+ }
+]

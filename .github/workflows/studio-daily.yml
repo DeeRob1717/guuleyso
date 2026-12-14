@@ -1,0 +1,17 @@
+# Guuleyso Studio: evening report (20:00 Somaliland time), weekly insights on Mondays, daily backup and app health checks.
+name: studio-daily
+on:
+  schedule: [ { cron: '0 17 * * *' }, { cron: '0 6 * * 1' } ]
+  workflow_dispatch: { inputs: { kind: { default: daily } } }
+permissions: { id-token: write, contents: write }
+env: { STUDIO_WORK: /tmp/studio, PYTHONUNBUFFERED: '1' }
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/studio-env
+        with: { level: light }
+      - working-directory: studio
+        run: python -m guuleyso_studio ${{ github.event.inputs.kind || (github.event.schedule == '0 6 * * 1' && 'weekly' || 'daily') }}

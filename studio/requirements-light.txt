@@ -1,0 +1,6 @@
+pillow
+numpy
+playwright
+python-docx
+pdfplumber
+pyspellchecker

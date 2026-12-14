@@ -1,0 +1,9 @@
+timm
+einops
+open_clip_torch
+spandrel
+rembg
+onnxruntime
+kokoro
+soundfile
+faster-whisper
