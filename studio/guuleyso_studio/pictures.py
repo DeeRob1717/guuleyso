@@ -77,50 +77,77 @@ def _t24():
 
 # ---------------------------------------------------------------- 23 Image generator (FLUX.2 klein 4B, free and open)
 def _cpu_fast():
+    """Measures (not guesses) whether this computer handles the picture AI's number format (bfloat16) quickly."""
+    global _FAST
     try:
-        info = open("/proc/cpuinfo").read()
-        cpu = next((l.split(":", 1)[1].strip() for l in info.splitlines() if l.startswith("model name")), "?")
-        return ("avx512_bf16" in info or "amx_bf16" in info), cpu
+        return _FAST
+    except NameError:
+        pass
+    cpu = "?"
+    try:
+        cpu = next((l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")), "?")
+        import torch
+        a = torch.randn(1024, 1024); b = torch.randn(1024, 1024)
+        def t(x, y, n=4):
+            x @ y; t0 = time.time()
+            for _ in range(n):
+                x @ y
+            return (time.time() - t0) / n
+        f32, bf = t(a, b), t(a.bfloat16(), b.bfloat16())
+        _FAST = (bf < 3 * f32, f"{cpu} (bfloat16 {bf*1000:.0f} ms vs float32 {f32*1000:.0f} ms)")
     except Exception:
-        return True, "?"
+        _FAST = (True, cpu)
+    return _FAST
 
 
 @part(23)
 def generate_images(tasks, out_dir, log=print, claim=None, budget_min=None):
     """tasks: [{key, prompt, w, h, seeds}] → out_dir/<key>_v<k>.png, drawn with FLUX.2 klein on the free GitHub computer.
-    With several computers, each one takes the next picture from a shared queue (version 1 of every picture first), so fast
-    computers do more and a slow computer never holds the job up. Without a queue it draws its own list."""
+    With several computers, each takes the next picture from a shared queue (version 1 of every picture first). A computer that
+    turns out to be slow (over 5 minutes a picture) only helps when nobody else is working, and a computer still loading the AI
+    leaves as soon as all the work is taken, so no single computer holds a job up."""
+    import threading
     from .models import Flux
     os.makedirs(out_dir, exist_ok=True)
     budget = 60 * float(budget_min if budget_min is not None else os.environ.get("STUDIO_SHARD_BUDGET", 20))
     fast, cpu = _cpu_fast()
-    log("Image generator", f"computer: {cpu} ({'fast' if fast else 'slower'} for the picture AI)")
+    log("Image generator", f"computer: {cpu}")
     by_key = {t["key"]: t for t in tasks}
     items = [{"key": k, "versions": len(t["seeds"])} for k, t in by_key.items()]
-    first = None
-    if claim is not None and not fast:
-        # a slow computer first lets the fast ones start, and only loads the AI if work is still waiting for it
-        time.sleep(int(os.environ.get("STUDIO_SLOW_WAIT", 240)))
-        while True:
-            r = claim(items, fast, None)
-            if r.get("none") or (r.get("wait") and not r.get("left")):
-                log("Image generator", "fast computers are doing all the drawing; this slower one is not needed")
-                return 0
-            if r.get("wait"):
-                time.sleep(45); continue
-            first = (r["key"], int(r["v"])); break
-    flux = Flux()
+    flux, box = Flux(), {}
+
+    def load():
+        try:
+            box["embs"] = dict(zip(by_key, flux.encode([t["prompt"] for t in tasks]))) if tasks else {}
+            flux.load()
+        except Exception as e:  # noqa
+            box["err"] = e
     t0 = time.time()
-    embs = dict(zip(by_key, flux.encode([t["prompt"] for t in tasks]))) if tasks else {}
+    th = threading.Thread(target=load, daemon=True); th.start()
+    first, last_poll = None, 0
+    while th.is_alive():
+        th.join(5)
+        if claim is not None and th.is_alive() and time.time() - t0 > 150 and time.time() - last_poll > 30:
+            last_poll = time.time()
+            r = claim(items, False, None)          # only takes work if nobody else is drawing
+            if r.get("none") or (r.get("wait") and not r.get("left")):
+                log("Image generator", "all pictures were taken by faster computers while this one was loading; leaving")
+                return 0
+            if r.get("key"):
+                first = (r["key"], int(r["v"])); th.join(); break
+    if "err" in box:
+        raise box["err"]
+    embs = box.get("embs", {})
     log("Image generator", f"ready in {round(time.time()-t0)}s")
-    start, n, last = time.time(), 0, None
+    start, n, last, slow = time.time(), 0, None, False
 
     def draw(key, k):
         t = by_key[key]
-        path = os.path.join(out_dir, f"{key}_v{k}.png")
         t1 = time.time()
-        flux.draw(embs[key], t["w"], t["h"], t["seeds"][k]).save(path)
-        log("Image generator", f"drew {key} version {k+1} in {round(time.time()-t1)}s")
+        flux.draw(embs[key], t["w"], t["h"], t["seeds"][k]).save(os.path.join(out_dir, f"{key}_v{k}.png"))
+        sec = time.time() - t1
+        log("Image generator", f"drew {key} version {k+1} in {round(sec)}s")
+        return sec
     if claim is None:
         for k in range(max((len(t["seeds"]) for t in tasks), default=0)):
             for key, t in by_key.items():
@@ -130,9 +157,9 @@ def generate_images(tasks, out_dir, log=print, claim=None, budget_min=None):
                     draw(key, k); n += 1
         return n
     if first:
-        draw(*first); n += 1; last = first
+        slow = draw(*first) > 300; n += 1; last = first
     while True:
-        r = claim(items, fast, last)
+        r = claim(items, not slow, last)
         last = None
         if r.get("none"):
             return n
@@ -143,7 +170,7 @@ def generate_images(tasks, out_dir, log=print, claim=None, budget_min=None):
         key, k = r["key"], int(r["v"])
         if k > 0 and time.time() - start > budget:
             return n
-        draw(key, k); n += 1
+        slow = draw(key, k) > 300 or slow; n += 1
         last = (key, k)
 
 
