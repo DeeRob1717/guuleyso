@@ -1,0 +1,7 @@
+name: studio-probe
+on: { workflow_dispatch: {} }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: nproc; free -g; df -h /; lscpu | grep "Model name"; python3 --version
