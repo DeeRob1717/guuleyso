@@ -111,7 +111,7 @@ def generate_images(tasks, out_dir, log=print, claim=None, budget_min=None):
     os.makedirs(out_dir, exist_ok=True)
     budget = 60 * float(budget_min if budget_min is not None else os.environ.get("STUDIO_SHARD_BUDGET", 20))
     fast, cpu = _cpu_fast()
-    log("Image generator", f"computer: {cpu}")
+    log("Image generator", f"computer: {cpu}{'' if fast else ' (slow for the picture AI: it only helps if no fast computer is working)'}")
     by_key = {t["key"]: t for t in tasks}
     items = [{"key": k, "versions": len(t["seeds"])} for k, t in by_key.items()]
     flux, box = Flux(), {}
@@ -134,6 +134,9 @@ def generate_images(tasks, out_dir, log=print, claim=None, budget_min=None):
                 log("Image generator", "all pictures were taken by faster computers while this one was loading; leaving")
                 return 0
             if r.get("key"):
+                if int(r["v"]) > 0 and not fast:
+                    log("Image generator", "only extra versions are left; a slow computer does not draw extras, so it leaves")
+                    return 0
                 first = (r["key"], int(r["v"])); th.join(); break
     if "err" in box:
         raise box["err"]
@@ -156,8 +159,9 @@ def generate_images(tasks, out_dir, log=print, claim=None, budget_min=None):
                         return n
                     draw(key, k); n += 1
         return n
+    slow = not fast
     if first:
-        slow = draw(*first) > 300; n += 1; last = first
+        slow = draw(*first) > 300 or slow; n += 1; last = first
     while True:
         r = claim(items, not slow, last)
         last = None
@@ -168,7 +172,7 @@ def generate_images(tasks, out_dir, log=print, claim=None, budget_min=None):
                 return n
             time.sleep(45); continue
         key, k = r["key"], int(r["v"])
-        if k > 0 and time.time() - start > budget:
+        if k > 0 and (slow or time.time() - start > budget):
             return n
         slow = draw(key, k) > 300 or slow; n += 1
         last = (key, k)
