@@ -76,30 +76,61 @@ def _t24():
 
 
 # ---------------------------------------------------------------- 23 Image generator (FLUX.2 klein 4B, free and open)
+def _cpu_fast():
+    try:
+        info = open("/proc/cpuinfo").read()
+        cpu = next((l.split(":", 1)[1].strip() for l in info.splitlines() if l.startswith("model name")), "?")
+        return ("avx512_bf16" in info or "amx_bf16" in info), cpu
+    except Exception:
+        return True, "?"
+
+
 @part(23)
-def generate_images(tasks, out_dir, log=print):
-    """tasks: [{key, prompt, w, h, seeds}] → out_dir/<key>_v<k>.png. Runs on the free GitHub computer."""
+def generate_images(tasks, out_dir, log=print, claim=None, budget_min=None):
+    """tasks: [{key, prompt, w, h, seeds}] → out_dir/<key>_v<k>.png, drawn with FLUX.2 klein on the free GitHub computer.
+    With several computers, each one takes the next picture from a shared queue (version 1 of every picture first), so fast
+    computers do more and a slow computer never holds the job up. Without a queue it draws its own list."""
     from .models import Flux
     os.makedirs(out_dir, exist_ok=True)
+    budget = 60 * float(budget_min if budget_min is not None else os.environ.get("STUDIO_SHARD_BUDGET", 20))
+    fast, cpu = _cpu_fast()
+    log("Image generator", f"computer: {cpu} ({'fast' if fast else 'slower'} for the picture AI)")
+    by_key = {t["key"]: t for t in tasks}
     flux = Flux()
-    todo = [t for t in tasks if any(not os.path.exists(os.path.join(out_dir, f"{t['key']}_v{k}.png")) for k in range(len(t["seeds"])))]
-    if not todo:
-        return 0
     t0 = time.time()
-    embs = flux.encode([t["prompt"] for t in todo])
-    log("Image generator", f"read {len(todo)} descriptions in {round(time.time()-t0)}s")
-    n = 0
-    for t, e in zip(todo, embs):
-        for k, seed in enumerate(t["seeds"]):
-            path = os.path.join(out_dir, f"{t['key']}_v{k}.png")
-            if os.path.exists(path):
-                continue
-            t1 = time.time()
-            img = flux.draw(e, t["w"], t["h"], seed)
-            img.save(path)
-            n += 1
-            log("Image generator", f"drew {t['key']} version {k+1} in {round(time.time()-t1)}s")
-    return n
+    embs = dict(zip(by_key, flux.encode([t["prompt"] for t in tasks]))) if tasks else {}
+    log("Image generator", f"ready in {round(time.time()-t0)}s")
+    start, n, last = time.time(), 0, None
+
+    def draw(key, k):
+        t = by_key[key]
+        path = os.path.join(out_dir, f"{key}_v{k}.png")
+        t1 = time.time()
+        flux.draw(embs[key], t["w"], t["h"], t["seeds"][k]).save(path)
+        log("Image generator", f"drew {key} version {k+1} in {round(time.time()-t1)}s")
+    if claim is None:
+        for k in range(max((len(t["seeds"]) for t in tasks), default=0)):
+            for key, t in by_key.items():
+                if k < len(t["seeds"]) and not os.path.exists(os.path.join(out_dir, f"{key}_v{k}.png")):
+                    if k > 0 and time.time() - start > budget:
+                        return n
+                    draw(key, k); n += 1
+        return n
+    items = [{"key": k, "versions": len(t["seeds"])} for k, t in by_key.items()]
+    while True:
+        r = claim(items, fast, last)
+        last = None
+        if r.get("none"):
+            return n
+        if r.get("wait"):
+            if not r.get("left"):
+                return n
+            time.sleep(45); continue
+        key, k = r["key"], int(r["v"])
+        if k > 0 and time.time() - start > budget:
+            return n
+        draw(key, k); n += 1
+        last = (key, k)
 
 
 @selftest(23)

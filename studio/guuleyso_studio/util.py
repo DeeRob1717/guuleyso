@@ -68,6 +68,13 @@ def api(action, args=None, retries=4):
         _dry_store.setdefault(action, []).append(args)
         if action == "next":
             return {"none": True, "settings": default_settings()}
+        if action == "claim":   # local stand-in for the shared picture queue
+            taken = _dry_store.setdefault("_claims", set())
+            for v in range(max(i["versions"] for i in args["items"])):
+                for i in args["items"]:
+                    if v < i["versions"] and (i["key"], v) not in taken:
+                        taken.add((i["key"], v)); return {"key": i["key"], "v": v}
+            return {"none": True}
         return {"ok": True}
     last = None
     for i in range(retries):

@@ -164,12 +164,18 @@ def existing_slides(tid):
 def phase_images(job_id, shard, **kw):
     base = os.path.join(WORK, f"job-{job_id}")
     log = core.logger(int(job_id), base)
-    tasks = [t for t in jload(os.path.join(base, "tasks.json"), []) if t["shard"] == int(shard)]
+    tasks = jload(os.path.join(base, "tasks.json"), [])
     if not tasks:
         return
+
+    def claim(items, fast, done):
+        a = {"job_id_": int(job_id), "shard_": int(shard), "items": items, "fast_": bool(fast)}
+        if done:
+            a.update({"done_key": done[0], "done_v": int(done[1])})
+        return api("claim", a)
     gen = core.retry(tries=2, wait=10, log=log, what="drawing")(pictures.generate_images)   # 5 + 23
-    n = gen(tasks, os.path.join(base, "pictures"), log=lambda p, m, **k: log(p, m, level="debug"))
-    log("Image generator", f"computer {int(shard)+1} finished {n} picture versions")
+    n = gen(tasks, os.path.join(base, "pictures"), log=lambda p, m, **k: log(p, m, level="debug"), claim=claim)
+    log("Image generator", f"computer {int(shard)+1} finished: drew {n} picture versions")
 
 
 # =====================================================================================  BUILD
