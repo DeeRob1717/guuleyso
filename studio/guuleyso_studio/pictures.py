@@ -96,6 +96,19 @@ def generate_images(tasks, out_dir, log=print, claim=None, budget_min=None):
     fast, cpu = _cpu_fast()
     log("Image generator", f"computer: {cpu} ({'fast' if fast else 'slower'} for the picture AI)")
     by_key = {t["key"]: t for t in tasks}
+    items = [{"key": k, "versions": len(t["seeds"])} for k, t in by_key.items()]
+    first = None
+    if claim is not None and not fast:
+        # a slow computer first lets the fast ones start, and only loads the AI if work is still waiting for it
+        time.sleep(int(os.environ.get("STUDIO_SLOW_WAIT", 240)))
+        while True:
+            r = claim(items, fast, None)
+            if r.get("none") or (r.get("wait") and not r.get("left")):
+                log("Image generator", "fast computers are doing all the drawing; this slower one is not needed")
+                return 0
+            if r.get("wait"):
+                time.sleep(45); continue
+            first = (r["key"], int(r["v"])); break
     flux = Flux()
     t0 = time.time()
     embs = dict(zip(by_key, flux.encode([t["prompt"] for t in tasks]))) if tasks else {}
@@ -116,7 +129,8 @@ def generate_images(tasks, out_dir, log=print, claim=None, budget_min=None):
                         return n
                     draw(key, k); n += 1
         return n
-    items = [{"key": k, "versions": len(t["seeds"])} for k, t in by_key.items()]
+    if first:
+        draw(*first); n += 1; last = first
     while True:
         r = claim(items, fast, last)
         last = None
