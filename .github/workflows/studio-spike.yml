@@ -1,0 +1,26 @@
+name: studio-spike
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  img:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: install
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "git+https://github.com/huggingface/diffusers.git" transformers accelerate safetensors sentencepiece protobuf
+      - name: generate
+        working-directory: studio/spike
+        run: /usr/bin/time -v python img.py 2>&1 | grep -v "Average shared\|Page size" | tail -60
+      - name: save
+        if: always()
+        run: |
+          git config user.name studio-bot; git config user.email bot@guuleyso
+          git checkout -B spike-out
+          git add -f studio/spike/out || true
+          git commit -qm "spike output" || true
+          git push -f origin spike-out
