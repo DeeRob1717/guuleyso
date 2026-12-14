@@ -44,7 +44,7 @@ jobs:
         with: { name: 'pics-${{ needs.plan.outputs.job_id }}-${{ matrix.shard }}', path: '/tmp/studio/job-${{ needs.plan.outputs.job_id }}/pictures', retention-days: 7, if-no-files-found: ignore }
   build:
     needs: [plan, images]
-    if: always() && needs.plan.outputs.has_job == 'true' && needs.plan.result == 'success' && needs.images.result != 'failure'
+    if: ${{ !cancelled() && needs.plan.outputs.has_job == 'true' && needs.plan.result == 'success' && needs.images.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     steps:

@@ -162,7 +162,7 @@ def existing_slides(tid):
 
 # =====================================================================================  IMAGES (one shard)
 def phase_images(job_id, shard, **kw):
-    base = os.path.join(WORK, f"job-{job_id}")
+    base = core.job_dir(job_id)
     log = core.logger(int(job_id), base)
     tasks = jload(os.path.join(base, "tasks.json"), [])
     if not tasks:
@@ -180,7 +180,7 @@ def phase_images(job_id, shard, **kw):
 
 # =====================================================================================  BUILD
 def phase_build(job_id, mode="build", **kw):
-    base = os.path.join(WORK, f"job-{job_id}")
+    base = core.job_dir(job_id)   # 7: make sure every working folder exists on this computer
     J = jload(os.path.join(base, "job.json"))
     job, settings = J["job"], J["settings"]
     jid = job["id"]
