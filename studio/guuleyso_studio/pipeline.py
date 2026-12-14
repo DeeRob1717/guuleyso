@@ -231,7 +231,11 @@ def improve_picture(base, spec, settings, log, flux_box):
         meta["problems"] = ["no picture could be made"]; jdump(meta, meta_p); return meta
     # detail pass and face/hand fixing use the picture AI again (loaded once)
     want_detail = settings.get("detail_pass") == "all" or (settings.get("detail_pass") == "title" and spec["layout"] == "title")
-    if want_detail or re.search(pictures.SCENE_WORDS, img["prompt"].lower()):
+    want_fix = bool(re.search(pictures.SCENE_WORDS + r"|\bhands?\b|\bface", img["prompt"].lower()))
+    if (want_detail or want_fix) and not pictures._cpu_fast()[0]:
+        log("Detail adder", f"{key}: skipped the extra AI pass because this free computer is a slow one (keeps the job quick)")
+        want_detail = want_fix = False
+    if want_detail or want_fix:
         fx = flux_box.setdefault("flux", None)
         if fx is None:
             from .models import Flux
@@ -240,7 +244,8 @@ def improve_picture(base, spec, settings, log, flux_box):
             flux_box["embs"] = {"detail": e[0], "face": e[1], "hand": e[2]}
         if want_detail:
             chosen = improve.add_detail(fx, flux_box["embs"]["detail"], chosen); log("Detail adder", f"{key}: added finer detail")   # 32
-        chosen, nfix = improve.fix_faces_hands(chosen, fx, flux_box["embs"], log=log)                                                # 39
+        if want_fix:
+            chosen, nfix = improve.fix_faces_hands(chosen, fx, flux_box["embs"], log=log)                                            # 39
     big = improve.enlarge(chosen)                                                                                                     # 31
     big = improve.sharpen(big)                                                                                                        # 33
     big = improve.balance(big, target_mean=settings.get("deck_brightness", 150))                                                      # 34
