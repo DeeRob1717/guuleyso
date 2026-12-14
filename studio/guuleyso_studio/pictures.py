@@ -147,12 +147,17 @@ def _t29():
     flat = Image.new("RGB", (400, 300), (128, 128, 128))
     p = bad_image(flat, check_text=False)
     assert "blurry" in p and "almost no detail" in p, p
-    from PIL import ImageDraw
-    im = Image.new("RGB", (600, 300), "white"); d = ImageDraw.Draw(im)
-    for i in range(0, 600, 7):
-        d.line([(i, 0), (600 - i, 300)], fill=(i % 255, 80, 160), width=2)
-    d.text((20, 20), "HELLO TEXT HERE", fill="black")
-    p2 = bad_image(im.resize((1200, 600)), check_text=True)
+    from PIL import ImageDraw, ImageFont
+    im = Image.new("RGB", (1200, 600), "white"); d = ImageDraw.Draw(im)
+    for i in range(0, 1200, 9):
+        d.line([(i, 0), (1200 - i, 600)], fill=(i % 255, 80, 160), width=2)
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 90)
+    except Exception:
+        font = ImageFont.load_default(size=90)
+    d.rectangle((40, 200, 1160, 360), fill="white")
+    d.text((60, 220), "STOMACH LIVER", fill="black", font=font)
+    p2 = bad_image(im, check_text=True)
     assert any("text" in x for x in p2), p2
     return "caught a flat blurry picture and a picture with written text"
 

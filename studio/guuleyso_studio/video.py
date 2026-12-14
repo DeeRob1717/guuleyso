@@ -65,7 +65,7 @@ def _t62():
 
 # ---------------------------------------------------------------- 63 Zoom and pan animator
 @part(63)
-def zoom_frame(img, p, zoom=0.045, focus=(0.5, 0.5)):
+def zoom_frame(img, p, zoom=0.03, focus=(0.5, 0.5)):
     """Slow, smooth zoom (Ken Burns): p goes 0→1 across the slide. Sub-pixel accurate, so no shaking."""
     z = 1 + zoom * (0.5 - 0.5 * math.cos(math.pi * min(max(p, 0), 1)))
     cx = 0.5 + (focus[0] - 0.5) * (z - 1) / zoom * 0.5 if zoom else 0.5
@@ -86,7 +86,7 @@ def _t63():
     a, b = zoom_frame(im, 0), zoom_frame(im, 1)
     assert list(a.getdata()) == list(im.getdata()) or np.abs(np.asarray(a, int) - np.asarray(im, int)).mean() < 1
     assert np.abs(np.asarray(b, int) - np.asarray(im, int)).mean() > 5
-    return "slow zoom from 100% to 104.5% with smooth easing"
+    return "slow zoom from 100% to 103% with smooth easing (keeps text away from the edges)"
 
 
 # ---------------------------------------------------------------- 64 Label pop-in animator + 65 Arrow and highlight animator

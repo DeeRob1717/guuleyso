@@ -339,6 +339,8 @@ def build(base, job, settings, log):
     checks.append(QC.duplicate_check([r["png"] for r in nonimg], chash, published.get("hashes", {}), [r["info"]["text"] for r in nonimg]))   # 79
     for c in checks:
         log("Quality gate", f"{'✓' if c['ok'] else '✗'} {c['name']}: {c['detail']}", level="info" if c["ok"] else "warn")
+    if (job.get("options") or {}).get("hold"):
+        settings = {**settings, "auto_publish": False}
     decision, why = QC.decide(checks, settings, [T["spelling"] for T in topics if T["spelling"]])                                    # 80
     # save the publish package (so an approval later can publish without rebuilding)
     pkg = {"job_id": jid, "kind": job["kind"], "hash": chash, "input": job.get("input", ""), "topics": []}
@@ -449,7 +451,7 @@ def make_video(base, ti, T, ctx, page, settings, log):
     focus = {}
     for spec in plan:
         pts = ((spec.get("pic") or {}).get("labels") or {}).get("points", [])
-        focus[spec["index"]] = (0.72, 0.5) if spec["layout"] == "notes_right" else (0.3, 0.55) if spec["layout"] == "notes_left" else (0.5, 0.5)
+        focus[spec["index"]] = (0.5, 0.5)   # centred, so no text near the edges is ever cut off
     tl_times = [x[0] for x in timeline]
     import bisect
     cache = {}
