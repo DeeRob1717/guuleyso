@@ -99,7 +99,6 @@ def plan_job(job, settings, base, log):
             if spec["layout"] not in PANELS or img.get("kind") not in ("ai", "photo") or img.get("reuse"):
                 continue
             key = f"t{ti}_s{spec['index']:02d}"
-            spec["pic_key"] = key
             desc = img["prompt"]
             if spec["layout"] == "title":
                 desc = desc + " (wide, uncluttered cover picture)"
@@ -108,6 +107,7 @@ def plan_job(job, settings, base, log):
                 spec["pic_lib"] = os.path.relpath(lib, ROOT); log("Picture library", f"reusing an approved picture for '{img['prompt'][:50]}'"); continue
             if img["kind"] == "photo":
                 spec["pic_photo"] = desc; continue
+            spec["pic_key"] = key
             tasks.append({"key": key, "desc": desc, "labels": img.get("labels", []), "prompt": pictures.build_prompt(desc, img.get("labels")),   # 17 21 22
                           "w": GEN_W, "h": GEN_H, "seeds": pictures.versions_plan(key + desc, settings["versions_per_image"])})                 # 24
         out.append({"topic": t, "syl": syl, "tid": tid, "plan": plan, "keywords": kws, "glossary": gl, "spelling": sp, "past": pq})
@@ -335,7 +335,8 @@ def build(base, job, settings, log):
     checks.append(QC.size_check(files, settings["max_video_mb"]))                                                                     # 78
     chash = h(job["kind"] + norm_text(job.get("input", "")) + json.dumps(job.get("options") or {}, sort_keys=True), 16)
     published = PB.jload(PB.PUBLISHED, {}) or {}
-    checks.append(QC.duplicate_check([r["png"] for r in rendered_all if r["spec"]["layout"] != "image"], chash, published.get("hashes", {})))   # 79
+    nonimg = [r for r in rendered_all if r["spec"]["layout"] != "image"]
+    checks.append(QC.duplicate_check([r["png"] for r in nonimg], chash, published.get("hashes", {}), [r["info"]["text"] for r in nonimg]))   # 79
     for c in checks:
         log("Quality gate", f"{'✓' if c['ok'] else '✗'} {c['name']}: {c['detail']}", level="info" if c["ok"] else "warn")
     decision, why = QC.decide(checks, settings, [T["spelling"] for T in topics if T["spelling"]])                                    # 80

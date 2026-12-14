@@ -213,15 +213,16 @@ def _t78():
 
 # ---------------------------------------------------------------- 79 Duplicate check
 def ahash(path):
-    g = np.asarray(Image.open(path).convert("L").resize((16, 9), Image.LANCZOS), dtype=np.float32)
+    g = np.asarray(Image.open(path).convert("L").resize((32, 18), Image.LANCZOS), dtype=np.float32)
     return "".join("1" if v > g.mean() else "0" for v in g.flatten())
 
 
 @part(79)
-def duplicate_check(pngs, content_hash, published):
-    """No slide repeated within the deck, and the same content is not published twice."""
+def duplicate_check(pngs, content_hash, published, texts=None):
+    """No slide repeated within the deck (same look AND same words), and the same content is not published twice."""
     hs = [ahash(p) for p in pngs]
-    dups = sorted({i + 1 for i in range(len(hs)) for j in range(i) if sum(a != b for a, b in zip(hs[i], hs[j])) <= 2})
+    tx = [norm_text(t) for t in (texts or [""] * len(pngs))]
+    dups = sorted({i + 1 for i in range(len(hs)) for j in range(i) if sum(a != b for a, b in zip(hs[i], hs[j])) <= 2 and tx[i] == tx[j]})
     again = content_hash in (published or {})
     probs = ([f"slides {dups} look identical"] if dups else []) + (["this exact content is already published"] if again else [])
     return _row(79, "Duplicates", not probs, "no duplicates" if not probs else "; ".join(probs))

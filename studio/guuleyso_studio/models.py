@@ -62,13 +62,31 @@ class Flux:
 
 
 def florence():
+    """Florence-2-large (MIT). Uses the library's built-in version when available; otherwise Microsoft's original code with a small compatibility fix."""
     with _lock:
         if "florence" not in _cache:
             torch = torch_setup()
-            from transformers import AutoProcessor, AutoModelForCausalLM
-            mid = "microsoft/Florence-2-large"
-            m = AutoModelForCausalLM.from_pretrained(mid, trust_remote_code=True, torch_dtype=torch.float32).eval()
-            p = AutoProcessor.from_pretrained(mid, trust_remote_code=True)
+            import transformers
+            from transformers import AutoProcessor
+            m = p = None
+            Native = getattr(transformers, "Florence2ForConditionalGeneration", None)
+            if Native is not None:
+                for mid in ("florence-community/Florence-2-large", "microsoft/Florence-2-large"):
+                    try:
+                        m = Native.from_pretrained(mid, torch_dtype=torch.float32).eval()
+                        p = AutoProcessor.from_pretrained(mid)
+                        break
+                    except Exception as e:  # try the next source
+                        print("Florence native load failed for", mid, str(e)[:200])
+                        m = p = None
+            if m is None:
+                from transformers import AutoModelForCausalLM, PretrainedConfig
+                for attr in ("forced_bos_token_id", "forced_eos_token_id"):
+                    if not hasattr(PretrainedConfig, attr):
+                        setattr(PretrainedConfig, attr, None)
+                mid = "microsoft/Florence-2-large"
+                m = AutoModelForCausalLM.from_pretrained(mid, trust_remote_code=True, torch_dtype=torch.float32, attn_implementation="eager").eval()
+                p = AutoProcessor.from_pretrained(mid, trust_remote_code=True)
             _cache["florence"] = (m, p)
         return _cache["florence"]
 
@@ -78,7 +96,7 @@ def florence_run(img, task, text=""):
     import torch
     inp = p(text=task + text, images=img.convert("RGB"), return_tensors="pt")
     with torch.no_grad():
-        g = m.generate(input_ids=inp["input_ids"], pixel_values=inp["pixel_values"], max_new_tokens=256, num_beams=3)
+        g = m.generate(input_ids=inp["input_ids"], pixel_values=inp["pixel_values"].to(m.dtype), max_new_tokens=256, num_beams=3)
     txt = p.batch_decode(g, skip_special_tokens=False)[0]
     return p.post_process_generation(txt, task=task, image_size=img.size)[task]
 

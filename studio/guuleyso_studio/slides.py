@@ -226,9 +226,13 @@ def html_question(spec, ctx, show_answer=True, **kw):
             f"<li class='{'right' if show_answer and o == q.get('answer') else ''}'><span>{'ABCDEFG'[i]}</span>{o}</li>" for i, o in enumerate(q["options"])) + "</ol>"
     qtext = q["q"] if q.get("source") == "national exam" else E(q["q"])
     ans = answer_html(q) if show_answer else ""
+    dg = q.get("diagram") or ""
+    width = "1140px" if dg else "1752px"
+    diag = (f'<div class="qdiag" style="position:absolute;right:70px;top:150px;width:600px;height:560px;background:#fff;border-radius:22px;'
+            f'padding:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(15,30,60,.12)">{dg}</div>') if dg else ""
     return (f'<div class="slide q"><div class="panel cream" style="width:1920px;padding:70px 84px"><div class="bar"></div>'
             f'<div class="eyebrow">Past national exam question</div><div class="ref">{E(q.get("ref") or "")}</div>'
-            f'<div class="qq fit">{qtext}</div>{opts}{ans}</div></div>')
+            f'<div style="width:{width}"><div class="qq fit">{qtext}</div>{opts}</div>{diag}{ans}</div></div>')
 
 
 @selftest(46)

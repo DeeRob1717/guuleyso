@@ -174,7 +174,7 @@ def app_data(refresh=False):
             pg.wait_for_function("typeof SUBJECTS!=='undefined' && SUBJECTS.every(s=>s.topics&&s.topics.length)", timeout=60000)
             pg.wait_for_timeout(2500)
             data = pg.evaluate("""()=>({subjects:SUBJECTS.map(s=>({id:s.id,name:s.name,topics:(s.topics||[]).map((t,i)=>({id:t.id||(s.id+'_'+i),form:t.form,title:t.title,ready:!!TOPICS[t.id||(s.id+'_'+i)]}))})),
-              questions:Object.fromEntries(Object.entries(Q).map(([k,q])=>[k,{ref:q.ref||'',real:!!q.real,q:String(q.q),o:(q.o||[]).map(String),a:q.a,why:String(q.why||''),topic:q.topic||''}]))})""")
+              questions:Object.fromEntries(Object.entries(Q).map(([k,q])=>[k,{ref:q.ref||'',real:!!q.real,q:String(q.q),o:(q.o||[]).map(String),a:q.a,why:String(q.why||''),topic:q.topic||'',d:(q.d&&window.PD&&PD[q.d])?String(PD[q.d]):''}]))})""")
             b.close()
     finally:
         srv.shutdown()
@@ -234,7 +234,7 @@ def find_past_questions(topic, topic_id, data=None, limit=40):
     for qid, q in data["questions"].items():
         if topic_id and q.get("topic") == topic_id and q.get("real"):
             ans = q["o"][q["a"]] if isinstance(q.get("a"), int) and q["a"] < len(q["o"]) else ""
-            out.append({"id": qid, "ref": q["ref"], "q": q["q"], "options": q["o"], "answer": ans, "why": q["why"], "source": "national exam"})
+            out.append({"id": qid, "ref": q["ref"], "q": q["q"], "options": q["o"], "answer": ans, "why": q["why"], "source": "national exam", "diagram": q.get("d", "")})
     out.sort(key=lambda x: x["ref"])
     return out[:limit]
 
@@ -324,8 +324,9 @@ MAX_CHARS = 520
 @part(18)
 def plan_slides(topic, past_questions=None, keywords=None):
     """Decide each slide's layout. Long notes continue on a second slide; nothing is cut or reworded."""
+    first_img = read_image_description(topic["slides"][0]["image_raw"]) if topic["slides"] else {"kind": "none", "prompt": "", "labels": []}
     plan = [{"layout": "title", "title": topic["title"], "subtitle": topic.get("subtitle", ""),
-             "image": read_image_description(topic["slides"][0]["image_raw"]) if topic["slides"] else {"kind": "none", "prompt": "", "labels": []},
+             "image": {**first_img, "labels": []},
              "notes": [], "narration": [], "num": None}]
     num = 0
     for i, sl in enumerate(topic["slides"]):

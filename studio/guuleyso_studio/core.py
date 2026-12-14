@@ -198,25 +198,31 @@ def _t3():
 def backup(extra_files=None, branch="studio-backups"):
     """Copies the Studio's published list, picture library index and your notes to a separate backup branch on GitHub."""
     import tempfile
-    d = tempfile.mkdtemp()
-    url = sh(["git", "-C", ROOT, "remote", "get-url", "origin"]).strip()
-    r = subprocess.run(["git", "clone", "-q", "--depth", "1", "-b", branch, url, d], capture_output=True)
-    if r.returncode != 0:
-        sh(["git", "init", "-q", d]); sh(["git", "-C", d, "checkout", "-q", "-b", branch]); sh(["git", "-C", d, "remote", "add", "origin", url])
-    day = time.strftime("%Y-%m-%d")
-    os.makedirs(os.path.join(d, day), exist_ok=True)
-    files = [os.path.join(ROOT, "studio", "published.json"), os.path.join(ROOT, "studio_data.js"), os.path.join(ROOT, "img", "studio", "library", "index.json")]
-    files += [os.path.join(ROOT, "studio", "inputs", f) for f in (os.listdir(os.path.join(ROOT, "studio", "inputs")) if os.path.isdir(os.path.join(ROOT, "studio", "inputs")) else [])]
-    files += extra_files or []
-    n = 0
-    for f in files:
-        if os.path.exists(f):
-            shutil.copy(f, os.path.join(d, day, os.path.basename(f))); n += 1
-    sh(["git", "-C", d, "add", "-A"])
-    if sh(["git", "-C", d, "status", "--porcelain"]).strip():
-        sh(["git", "-C", d, "-c", "user.name=Guuleyso Studio", "-c", "user.email=studio@guuleyso.app", "commit", "-qm", f"backup {day}"])
-        sh(["git", "-C", d, "push", "-q", "origin", f"HEAD:{branch}"])
-    return {"files": n, "branch": branch, "day": day}
+    d = os.path.join(tempfile.mkdtemp(), "bk")
+    has = subprocess.run(["git", "-C", ROOT, "fetch", "-q", "--depth", "1", "origin", branch], capture_output=True).returncode == 0
+    if has:
+        sh(["git", "-C", ROOT, "worktree", "add", "-q", "-f", "--detach", d, "FETCH_HEAD"])
+    else:
+        sh(["git", "-C", ROOT, "worktree", "add", "-q", "-f", "--orphan", "-b", branch + "-tmp", d])
+    try:
+        day = time.strftime("%Y-%m-%d")
+        os.makedirs(os.path.join(d, day), exist_ok=True)
+        files = [os.path.join(ROOT, "studio", "published.json"), os.path.join(ROOT, "studio_data.js"), os.path.join(ROOT, "img", "studio", "library", "index.json")]
+        inp = os.path.join(ROOT, "studio", "inputs")
+        files += [os.path.join(inp, f) for f in (os.listdir(inp) if os.path.isdir(inp) else [])]
+        files += extra_files or []
+        n = 0
+        for f in files:
+            if os.path.exists(f):
+                shutil.copy(f, os.path.join(d, day, os.path.basename(f))); n += 1
+        sh(["git", "-C", d, "add", "-A"])
+        if sh(["git", "-C", d, "status", "--porcelain"]).strip():
+            sh(["git", "-C", d, "-c", "user.name=Guuleyso Studio", "-c", "user.email=studio@guuleyso.app", "commit", "-qm", f"backup {day}"])
+            sh(["git", "-C", d, "push", "-q", "origin", f"HEAD:refs/heads/{branch}"])
+        return {"files": n, "branch": branch, "day": day}
+    finally:
+        subprocess.run(["git", "-C", ROOT, "worktree", "remove", "--force", d], capture_output=True)
+        subprocess.run(["git", "-C", ROOT, "branch", "-D", branch + "-tmp"], capture_output=True)
 
 
 @selftest(8)
