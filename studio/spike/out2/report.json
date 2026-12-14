@@ -1,0 +1,124 @@
+{
+ "florence": {
+  "ok": true,
+  "res": {
+   "red blood cells": [
+    {
+     "<CAPTION_TO_PHRASE_GROUNDING>": {
+      "bboxes": [
+       [
+        1149.1199951171875,
+        477.9000244140625,
+        1688.6400146484375,
+        1025.4600830078125
+       ]
+      ],
+      "labels": [
+       "red blood cells"
+      ]
+     }
+    },
+    12.6
+   ],
+   "test tube": [
+    {
+     "<CAPTION_TO_PHRASE_GROUNDING>": {
+      "bboxes": [
+       [
+        1362.239990234375,
+        0.5400000214576721,
+        1475.52001953125,
+        455.22003173828125
+       ]
+      ],
+      "labels": [
+       "test tube"
+      ]
+     }
+    },
+    11.1
+   ],
+   "plasma": [
+    {
+     "<CAPTION_TO_PHRASE_GROUNDING>": {
+      "bboxes": [
+       [
+        1149.1199951171875,
+        476.82000732421875,
+        1688.6400146484375,
+        1024.3800048828125
+       ],
+       [
+        1362.239990234375,
+        0.5400000214576721,
+        1475.52001953125,
+        455.22003173828125
+       ]
+      ],
+      "labels": [
+       "plasma",
+       "plasma"
+      ]
+     }
+    },
+    12.0
+   ],
+   "white blood cell": [
+    {
+     "<CAPTION_TO_PHRASE_GROUNDING>": {
+      "bboxes": [
+       [
+        1149.1199951171875,
+        476.82000732421875,
+        1688.6400146484375,
+        1025.4600830078125
+       ],
+       [
+        1360.3199462890625,
+        1.6200001239776611,
+        1475.52001953125,
+        456.3000183105469
+       ]
+      ],
+      "labels": [
+       "white blood cell",
+       "white blood cell"
+      ]
+     }
+    },
+    11.4
+   ]
+  },
+  "s": 64.2
+ },
+ "kokoro": {
+  "ok": true,
+  "res": {
+   "sec": 12.575
+  },
+  "s": 11.8
+ },
+ "whisper": {
+  "ok": false,
+  "err": "Traceback (most recent call last):\n  File \"/home/runner/work/guuleyso/guuleyso/studio/spike/parts.py\", line 6, in deco\n    try: R[name]={\"ok\":True,\"res\":f(),\"s\":round(time.time()-t,1)}\n                                  ^^^\n  File \"/home/runner/work/guuleyso/guuleyso/studio/spike/parts.py\", line 41, in _\n    segs,_=wm.transcribe(\"out2/voice_george.wav\",word_timestamps=True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/faster_whisper/transcribe.py\", line 876, in transcribe\n    audio = decode_audio(audio, sampling_rate=sampling_rate)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/faster_whisper/audio.py\", line 46, in decode_audio\n    with av.open(input_file, mode=\"r\", metadata_errors=\"ignore\") as container:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"generated/av/container/core.py\", line 482, in av.container.core.open\nTypeError: open() got an unexpected keyword argument 'metadata_errors'\n",
+  "s": 3.9
+ },
+ "esrgan": {
+  "ok": true,
+  "res": [
+   1,
+   3,
+   1536,
+   1536
+  ],
+  "s": 16.7
+ },
+ "rembg": {
+  "ok": true,
+  "res": [
+   420,
+   560
+  ],
+  "s": 36.4
+ }
+}
