@@ -149,7 +149,7 @@ function showBar(){
   if(Date.now()<snooze){hideBar();return}
   if(document.getElementById('ib'))return;
   const b=document.createElement('div');b.id='ib';
-  b.innerHTML=`<img src="img/icon3-${MODE}-192.png" alt=""><div class="t"><b>Get the ${APPNAME} app</b><span>Opens from your home screen, like any app</span></div><button class="go" onclick="installApp()">Install</button><button class="x" aria-label="Not now" onclick="snoozeBar()">×</button>`;
+  b.innerHTML=`<img src="img/icon4-${MODE}-96.webp" alt="" width="44" height="44"><div class="t"><b>Get the ${APPNAME} app</b><span>Opens from your home screen, like any app</span></div><button class="go" onclick="installApp()">Install</button><button class="x" aria-label="Not now" onclick="snoozeBar()">×</button>`;
   document.body.appendChild(b);document.body.classList.add('hasib');
 }
 window.snoozeBar=function(){try{localStorage.setItem('guuleyso_ib_'+MODE,Date.now()+24*3600e3)}catch(e){}hideBar()};
